@@ -127,6 +127,27 @@ header>a:last-child,.cta a:first-child{box-shadow:0 4px #082170,0 12px 24px -12p
 header>a:last-child:hover,.cta a:first-child:hover{transform:translateY(-3px)}
 @media(max-width:780px){#more{grid-template-columns:1fr;gap:26px}#jobs{padding-left:21px}#jobs .line:after{left:-24px}#jobs .line,#schools .line{padding:20px}.project a{font-size:14px;padding:7px 12px}.contact .cta{gap:15px}.contact .cta a{font-size:13px}.contact h2{font-size:36px}.project,.raised{transform-origin:center}}
 @media(prefers-reduced-motion:reduce){#tools span:hover,header>a:last-child:hover,.cta a:first-child:hover{transform:none}}
+
+/* Scroll-linked ink and refined 3D motion */
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+#education .duo{display:block}#education .sculpt{height:clamp(310px,38vw,550px);font-size:clamp(10px,1.65vw,19px);margin:0 auto 22px;max-width:900px}
+#education .page{width:15em;height:21em;top:-10.5em;background:linear-gradient(90deg,#b7c6e0,#fff 12%,#f9fbff);box-shadow:0 .18em .16em #0a27832b;backface-visibility:hidden}
+#education .page.left{left:-15em;background:linear-gradient(90deg,#fff,#f7faff 88%,#b3c3de)}#education .page.cover{background:linear-gradient(125deg,#426fff,#123ad9);box-shadow:0 .6em #09289e}
+.book-ink{position:absolute;inset:0;padding:1.35em 1.1em;color:#173777;overflow:hidden;transform:translateZ(.03em);background:repeating-linear-gradient(transparent 0 1.2em,#b5c9ea45 1.2em 1.25em);border-radius:inherit}
+.book-ink .ink-title{font:1.55em Georgia,serif;font-style:italic;color:#183fb1;letter-spacing:-.06em;line-height:1.1;margin-bottom:.35em}
+.book-ink .ink-score{font:bold italic 1.65em Georgia,serif;color:#134cff;line-height:1.15;margin:.32em 0 .5em;letter-spacing:-.05em}
+.book-ink .ink-copy{font:italic .95em/1.26 Georgia,serif;overflow-wrap:normal}
+.book-ink .ink-word{display:inline-block;padding:0;color:inherit;font:inherit;letter-spacing:inherit;white-space:nowrap}.book-ink .ink-word:after{display:none}
+.book-ink .ink-char{font:inherit;opacity:clamp(0,calc((var(--ink,0) - var(--at))*30),1);transition:opacity 60ms linear}
+#schools{grid-template-columns:repeat(2,minmax(0,1fr))}#schools .line{min-width:0}
+.project,.raised{transition:transform .16s cubic-bezier(.2,.75,.25,1),box-shadow .28s ease;transform:perspective(1350px) translate3d(var(--slide,0px),var(--lift),var(--z)) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--roll,0deg))}
+.project .mini{overflow:hidden}.project .mini:after{transform:translateY(var(--shadow-drift,0px));transition:transform .2s}
+.project .model{transform:translateY(var(--model-float,0px)) rotateX(calc(-24deg + var(--model-pitch,0deg))) rotateY(calc(-15deg + var(--turn))) scale(var(--model-scale,1));transition:transform .18s cubic-bezier(.2,.75,.25,1)}
+.project:focus-within,.project:hover{box-shadow:0 3px 0 #d5e1fa,0 7px 0 #b8ccef,0 30px 50px -20px #2149ac55}
+#jobs .line{transform-origin:left center}#jobs .line:after{transition:box-shadow .3s,background .3s}#jobs .line.is-current:after{background:#144aff;box-shadow:0 0 0 6px #b4caff,0 0 18px #1b5cff}
+#tools .line{transform-origin:50% 60%;box-shadow:0 5px #02102f70,0 16px 28px #02092730,inset 0 1px #b2e7ff33}#tools .line span{transform:translate3d(0,var(--chip-y,0px),var(--chip-depth,10px));transition:transform .22s ease,border-color .2s}#tools .line span:hover{transform:translate3d(0,-3px,27px);border-color:#8edcff}
+@media(max-width:800px){#education .sculpt{height:320px;font-size:clamp(9px,2.8vw,13px);margin-bottom:6px}#schools{grid-template-columns:1fr}.book-ink{padding:1em .8em}.book-ink .ink-copy{font-size:.93em}.project,.raised{transition:transform .12s ease-out}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.project,.raised,.project .model,#tools .line span,.book-ink .ink-char{transition:none}.book-ink .ink-char{opacity:1}}body.pause .book-ink .ink-char{opacity:1;transition:none}body.pause .project,body.pause .raised,body.pause .project .model,body.pause #tools .line span{transition:none}
 </style></head><body><div id="progress"></div>
 <div class="wrap" id="top"><header><a class="logo" href="#top"><span class="star">✳</span>SK.</a><nav><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#education">Education</a></nav><a href="#contact">Let’s talk <i>↗</i></a></header>
 <main><div class="hero"><div class="copy"><small class="badge"><span class="dot"></span>Open to internships</small><h1>Sai <br>Karanam<em>.</em></h1><div class="job">Software Engineer</div><p>I build backend systems and full-stack applications for healthcare, government and digital publishing.</p><div class="cta"><a href="#projects">Explore work <i>↓</i></a><a href="https://github.com/Saikaranam-70">GitHub ↗</a></div></div>
@@ -261,12 +282,20 @@ for(const name of ['jobs','tools','schools']){
  const pages=[]
  for(let side of [-1,1])for(let i=0;i<7;i++){
  const page=make(rig,'page'+(side<0?' left':'')+(i===0?' cover':''))
- if(i===6)make(page,'','span').textContent=side<0?'Diploma':'B.Tech'
+ if(i===6){
+ const row=rows[side<0?1:0],detail=row.lastElementChild,meta=detail.firstChild.textContent.trim(),description=detail.querySelector('p')?.textContent.trim()||('Completed at '+row.firstElementChild.textContent.trim()+', Sep 2022 – May 2025.')
+ const fields=[['ink-title',side<0?'Diploma':'B.Tech'],['ink-score',meta.split(' · ').pop()],['ink-copy',description]]
+ const paper=make(page,'book-ink');let n=0,total=fields.map(f=>f[1]).join('').replace(/\s/g,'').length
+ for(const [cls,txt] of fields){const line=make(paper,cls);for(const word of txt.split(/\s+/)){const w=make(line,'ink-word','span');for(const ch of word){const letter=make(w,'ink-char','b');letter.textContent=ch;letter.style.setProperty('--at',0.94*n++/Math.max(1,total-1))}line.append(document.createTextNode(' '))}}
+ }
  pages.push([page,i,side])
  }
  scenes.push([wrap,p=>{
  rig.style.transform='rotateX('+(46-p*22)+'deg) rotateZ('+(-22+p*30)+'deg)'
- for(const [el,i,side] of pages)el.style.transform='translateZ('+(i*.14)+'em) rotateY('+(-side*(3+i*1.65+63*(1-clamp(p*1.55-i*.045))))+'deg)'
+ for(const [el,i,side] of pages){
+ el.style.transform='translateZ('+(i*.14)+'em) rotateY('+(-side*(3+i*1.65+63*(1-clamp(p*1.55-i*.045))))+'deg)';
+ if(i===6)el.style.setProperty('--ink',clamp((p-(side<0 ? .30 : .20))/.55));
+ }
  }])
  }
 }
@@ -278,8 +307,8 @@ function update(){
  for(const [wrap,render] of scenes){
  const r=wrap.getBoundingClientRect(),mobile=innerWidth<=800
  if(r.bottom<0||r.top>h)continue
- const p=mobile?(h-r.top)/(h*.9+120):(h*.84-r.top)/(r.height+h*.13)
- render(fixed?.78:clamp(p))
+ const p=wrap.closest('#education')?(h-r.top)/(h*.76):mobile?(h-r.top)/(h*.9+120):(h*.84-r.top)/(r.height+h*.13)
+ render(fixed ? 1 : clamp(p))
  }
 }
 function queue(){if(!queued){queued=true;requestAnimationFrame(update)}}
@@ -322,10 +351,14 @@ function update(){
  for(const el of cards){
  const r=el.getBoundingClientRect()
  if(!freeze&&(r.top>h+120||r.bottom< -120))continue
- const pos=freeze?0:clamp((r.top+r.height*.5)/(h+r.height*.2))*2-1
+ const raw=freeze?0:clamp((r.top+r.height*.5)/(h+r.height*.2))*2-1; const pos=raw*raw*Math.sign(raw)
  const focus=over===el&&!freeze
  const isProject=el.classList.contains('project')
  const vals={rx:(focus?-y*9:pos*(small?7:11))+'deg',ry:(focus?x*12:pos*(isProject?(el.matches(':nth-child(even)')?-6:6):4))+'deg',z:(focus?18:-Math.abs(pos)*(small?16:32))+'px',turn:(pos*39+(focus?x*32:0))+'deg'}
+ const projectSign=el.matches(':nth-child(even)')?-1:1,enter=freeze?0:Math.max(0,pos),active=!freeze&&Math.abs(raw)<.33;
+ if(isProject){vals.slide=(small?0:projectSign*enter*18)+'px';vals.roll=(small?0:projectSign*enter*2.8)+'deg';vals.lift=(enter*14+(focus?-5:0))+'px';vals['model-float']=(-pos*23)+'px';vals['model-pitch']=(pos*16)+'deg';vals['model-scale']=String(1-.12*Math.abs(pos));vals['shadow-drift']=(pos*12)+'px';}
+ if(el.parentElement===jobs){vals.slide=(small?0:enter*24)+'px';vals.ry=(focus?x*12:enter*12)+'deg';vals.lift=(enter*18)+'px';el.classList.toggle('is-current',active);}
+ if(el.parentElement.id==='tools'){vals.rx=(focus?-y*10:pos*15)+'deg';vals.lift=(enter*16)+'px';[...el.querySelectorAll('span')].forEach((chip,i)=>{chip.style.setProperty('--chip-y',(pos*(5+i%4*2))+'px');chip.style.setProperty('--chip-depth',(10+Math.max(0,1-Math.abs(raw))*((i%4)*5))+'px')})}
  for(const key in vals)el.style.setProperty('--'+key,vals[key])
  }
  for(const title of titles)title.style.setProperty('--reveal',(freeze?0:clamp((title.getBoundingClientRect().top/h-.72)*3.6)*48)+'deg')
