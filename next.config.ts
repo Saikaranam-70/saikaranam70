@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   async rewrites() {
     return {
-      beforeFiles: [{ source: "/", destination: "/orbit.html" }],
+      beforeFiles: [{ source: "/", destination: "/orbit" }],
       afterFiles: [],
       fallback: [],
     };
