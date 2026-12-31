@@ -6,16 +6,16 @@ const linkedin = "https://www.linkedin.com/in/saikaranam70/";
 const leetcode = "https://leetcode.com/u/saiKaranam70/";
 
 const projects = [
-  ["CodeForge", "WebSockets · Redis · Docker", "Pairs can edit code together, run submissions in containers with CPU and memory limits, and request debugging hints.", github + "/CodeForge", "https://code-forge-one-woad.vercel.app/"],
-  ["GateKeeper", "ASP.NET Core · PostgreSQL · Redis", "Developers can configure token bucket, sliding window and fixed window rate limits, manage API keys and inspect P95 and P99 latency.", github + "/GateKeeper-API-Gateway-with-Rate-Limiting-Analytics", "https://gatekeeper-hazel.vercel.app/"],
-  ["LeetCode City", "React · Three.js", "Each solved problem becomes a building. Explore a 3D skyline grouped by topic and colour-coded by difficulty, with orbit controls and night mode.", "", "https://leetcode-city-nu.vercel.app/"],
   ["Healthcare services", "Angular · .NET · Mobile", "I’m developing web and mobile apps for service discovery, bookings and coordination between people, caregivers and service partners."],
   ["Digital bookstore", "Next.js · Spring Boot · Android · iOS", "Readers can search medical books, check out, organise a personal library and resume reading across the platform."],
   ["Video consultations", "React · TypeScript · Express · PostgreSQL", "Patients can check availability, book appointments, receive reminders and join video consultations from web and mobile apps."],
+  ["CodeForge", "WebSockets · Redis · Docker", "Pairs can edit code together, run submissions in containers with CPU and memory limits, and request debugging hints.", github + "/CodeForge", "https://code-forge-one-woad.vercel.app/"],
+  ["GateKeeper", "ASP.NET Core · PostgreSQL · Redis", "Developers can configure token bucket, sliding window and fixed window rate limits, manage API keys and inspect P95 and P99 latency.", github + "/GateKeeper-API-Gateway-with-Rate-Limiting-Analytics", "https://gatekeeper-hazel.vercel.app/"],
   ["OneServe", "Node.js · Express · WhatsApp Business API", "Built ordering APIs with JWT authentication, location-based vendor assignment and tracking for food, groceries and medicine.", github + "/startupmvpbackend"],
+  ["LeetCode City", "React · Three.js", "Each solved problem becomes a building. Explore a 3D skyline grouped by topic and colour-coded by difficulty, with orbit controls and night mode.", "", "https://leetcode-city-nu.vercel.app/"],
+  ["E-commerce platform", "Java · Spring Boot · React", "Connected browsing, carts and checkout to inventory and order management through REST APIs with JWT authentication."],
   ["TrueExperience", "ASP.NET MVC", "Employees can view digital employment certificates and submit corrections for employer approval. Recruiters can verify records by ID."],
   ["Billing management", "Spring Boot · React · SQL", "Built a dashboard for products, customers and invoices with role-based access and automatic tax and total calculations."],
-  ["E-commerce platform", "Java · Spring Boot · React", "Connected browsing, carts and checkout to inventory and order management through REST APIs with JWT authentication."],
   ["Red Cross Connect", "Express.js · Web", "Users can find donors by location and blood group, check availability and contact potential donors.", github + "/RedCrossConnectFrontEnd"],
 ];
 
@@ -47,8 +47,8 @@ export default function Home() {
         <div className="portrait"><Image src="/assets/sai-portrait-transparent.png" alt="Sai Karanam" fill sizes="(max-width: 720px) 240px, 360px" loading="eager" /></div>
       </section>
       <aside><a href={leetcode}>300+ LeetCode problems ↗</a><b>B.Tech CSE · 2028</b><b>8.5 CGPA</b></aside>
-      <section id="projects"><small>01 / Engineering</small><h2>Selected projects</h2>{cards(projects.slice(0,3))}
-        <details><summary>More web and mobile projects (8)</summary>{cards(projects.slice(3))}</details>
+      <section id="projects"><small>01 / Company work</small><h2>Selected projects</h2>{cards(projects.slice(0,3))}
+        <h2 style={{marginTop: 56}}>More projects</h2>{cards(projects.slice(3))}
       </section>
       <section id="experience"><small>02 / Experience</small><h2>Where I’ve worked</h2>
         {roles.map(([dates,title,company,text])=><div className="row" key={title}><small>{dates}</small><div><h3>{title}</h3><strong>{company}</strong><p>{text}</p></div></div>)}
