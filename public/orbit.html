@@ -44,7 +44,14 @@ article,article:hover{display:grid;grid-template-columns:52% 48%;align-items:cen
 .tile span{font:2.1em Space}
 @media(max-width:720px){
 article,article:hover{display:block;border-radius:24px}.viz{height:310px}.device{font-size:9.5px}.desc{padding:22px}.desc h3{font-size:30px}.desc p{margin:12px 0;font-size:15px}.desc:before{margin-bottom:10px}.stage{top:calc(4vh + var(--i)*9px);padding-bottom:32px}}
-@media(max-height:690px),(prefers-reduced-motion:reduce){.stage{position:relative;top:0}}
+#projects .grid{isolation:isolate}
+#projects .stage{z-index:calc(1 + var(--i))}
+@media(max-height:690px){
+.stage{top:min(calc(4vh + var(--i)*9px),calc(100dvh - var(--stack-height,0px) - 12px));padding-bottom:24px}
+#projects .viz{height:clamp(218px,42vh,310px)}
+#projects .device{font-size:clamp(7px,1.38vh,9.5px)}
+}
+@media(prefers-reduced-motion:reduce){.stage{position:relative;top:0}}
 .pause .stage{position:relative;top:0}
 .enhanced .duo{display:grid;grid-template-columns:40% 1fr;gap:5%;align-items:start}
 .sculpt{position:sticky;top:calc(50vh - 17vw);height:min(36vw,530px);display:grid;place-items:center;perspective:1050px;pointer-events:none;font-size:min(1vw,15px);background:radial-gradient(ellipse,#adcfff85,transparent 68%)}
@@ -186,6 +193,13 @@ const cards=[...document.querySelectorAll('article')].map((el,i)=>{
  return {stage,el,phone,layers:[...phone.children]}
 })
 const metal=['#edfaff','#91aff5','#fff','#6b8ad2','#0e1c47','#799ff2','#f6ffff','#6078b0'],blue=['#97eaff','#1238c8','#03146f','#2057ff','#458fff','#e8ffff','#406cfc','#1531a3']
+if(window.ResizeObserver){
+ const stackSize=new ResizeObserver(entries=>{
+  for(const {target} of entries)target.parentElement.style.setProperty('--stack-height',Math.ceil(target.offsetHeight)+'px')
+  schedule()
+ })
+ cards.forEach(({el})=>stackSize.observe(el))
+}
 function ball(x,y,r,palette){
  const gr=ctx.createRadialGradient(x-r*.34,y-r*.49,0,x,y,r)
  ;['white',palette[6],palette[3],palette[2],palette[4],palette[0]].forEach((c,i)=>gr.addColorStop([0,.15,.36,.58,.87,1][i],c))
