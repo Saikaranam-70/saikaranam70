@@ -145,9 +145,13 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
 .project .model{transform:translateY(var(--model-float,0px)) rotateX(calc(-24deg + var(--model-pitch,0deg))) rotateY(calc(-15deg + var(--turn))) scale(var(--model-scale,1));transition:transform .18s cubic-bezier(.2,.75,.25,1)}
 .project:focus-within,.project:hover{box-shadow:0 3px 0 #d5e1fa,0 7px 0 #b8ccef,0 30px 50px -20px #2149ac55}
 #jobs .line{transform-origin:left center}#jobs .line:after{transition:box-shadow .3s,background .3s}#jobs .line.is-current:after{background:#144aff;box-shadow:0 0 0 6px #b4caff,0 0 18px #1b5cff}
-#tools .line{transform-origin:50% 60%;box-shadow:0 5px #02102f70,0 16px 28px #02092730,inset 0 1px #b2e7ff33}#tools .line span{transform:translate3d(0,var(--chip-y,0px),var(--chip-depth,10px));transition:transform .22s ease,border-color .2s}#tools .line span:hover{transform:translate3d(0,-3px,27px);border-color:#8edcff}
+#tools .line{transform-origin:50% 60%;box-shadow:0 5px #02102f70,0 16px 28px #02092730,inset 0 1px #b2e7ff33}#tools .line span{transform:translate3d(0,calc(var(--chip-y-base,0px) * var(--chip-factor,0)),calc(10px + var(--chip-depth-base,0px) * var(--chip-index,0)));transition:transform .22s ease,border-color .2s}#tools .line span:hover{transform:translate3d(0,-3px,27px);border-color:#8edcff}
 @media(max-width:800px){#education .sculpt{height:320px;font-size:clamp(9px,2.8vw,13px);margin-bottom:6px}#schools{grid-template-columns:1fr}.book-ink{padding:1em .8em}.book-ink .ink-copy{font-size:.93em}.project,.raised{transition:transform .12s ease-out}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.project,.raised,.project .model,#tools .line span,.book-ink .ink-char{transition:none}.book-ink .ink-char{opacity:1}}body.pause .book-ink .ink-char{opacity:1;transition:none}body.pause .project,body.pause .raised,body.pause .project .model,body.pause #tools .line span{transition:none}
+/* Mobile rendering budget: preserve all geometry and scroll-linked motion. */
+@media(max-width:800px){
+.sculpt:before,.mini:after{filter:none}.project,.raised{min-width:0}#education .sculpt{font-size:clamp(8.5px,2.65vw,13px);height:clamp(275px,80vw,350px)}.book-ink{overflow-wrap:break-word}.book-ink .ink-copy{line-height:1.25}#tools .line div{min-width:0}#tools span{max-width:100%;overflow-wrap:anywhere}.project>div:last-child{display:flex;flex-wrap:wrap;gap:8px}.project>div:last-child:empty{display:none}.project a{margin:0}}
+@media(max-width:420px){.foot{flex-wrap:wrap;gap:12px}.strip nav{flex-wrap:wrap}.cta{gap:12px}}
 </style></head><body><div id="progress"></div>
 <div class="wrap" id="top"><header><a class="logo" href="#top"><span class="star">✳</span>SK.</a><nav><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#education">Education</a></nav><a href="#contact">Let’s talk <i>↗</i></a></header>
 <main><div class="hero"><div class="copy"><small class="badge"><span class="dot"></span>Open to internships</small><h1>Sai <br>Karanam<em>.</em></h1><div class="job">Software Engineer</div><p>I build backend systems and full-stack applications for healthcare, government and digital publishing.</p><div class="cta"><a href="#projects">Explore work <i>↓</i></a><a href="https://github.com/Saikaranam-70">GitHub ↗</a></div></div>
@@ -163,7 +167,8 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
 const $=s=>document.querySelector(s),art=$('.art'),canvas=$('#orbit'),ctx=canvas.getContext('2d'),pause=$('#pause'),pref=matchMedia('(prefers-reduced-motion:reduce)'),clamp=v=>Math.max(0,Math.min(1,v)),{cos,sin,PI}=Math
 const face=new Image()
 face.src=getComputedStyle(document.body).getPropertyValue('--portrait').trim().slice(4,-1).replace(/["']/g,'')
-let stop=pref.matches,spin=0,target=0,drag=null,t=0,last=0,dirty=true,mouse=0,raf=0
+let stop=pref.matches,spin=0,target=0,drag=null,t=0,last=0,lastPaint=-Infinity,dirty=true,mouse=0,raf=0
+const compact=()=>innerWidth<=800
 const schedule=()=>{dirty=true;if(!raf)raf=requestAnimationFrame(frame)}
 function toggle(value){stop=value;document.body.classList.toggle('pause',stop);pause.textContent=stop?'▶':'Ⅱ';pause.setAttribute('aria-label',stop?'Play animation':'Pause animation');schedule()}
 pause.onclick=()=>toggle(!stop)
@@ -187,7 +192,7 @@ function ball(x,y,r,palette){
  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()
 }
 function paint(p){
- const n=Math.min(1250,Math.ceil(art.clientWidth*Math.min(2,devicePixelRatio)))
+ const mobile=compact(),n=Math.min(mobile?650:1250,Math.ceil(art.clientWidth*Math.min(mobile?1.35:2,devicePixelRatio)))
  if(!n||!face.naturalWidth)return
  if(canvas.width!==n)canvas.width=canvas.height=n
  $('.fallback').hidden=true
@@ -199,12 +204,13 @@ function paint(p){
  }
  function arc(start,r,width,palette,tilt){
  
- for(let j=0;j<56;j++){
- const from=start+j*PI/56,to=from+PI/56,mid=(from+to)/2,[u,v,k]=point(mid,r,tilt),[x,y]=point(from,r,tilt),[xx,yy]=point(to,r,tilt)
+ const segments=mobile?32:56
+ for(let j=0;j<segments;j++){
+ const from=start+j*PI/segments,to=from+PI/segments,mid=(from+to)/2,[u,v,k]=point(mid,r,tilt),[x,y]=point(from,r,tilt),[xx,yy]=point(to,r,tilt)
  const angle=Math.atan2(yy-y,xx-x)+PI/2,h=width*k/2,dx=cos(angle)*h,dy=sin(angle)*h
  let g=ctx.createLinearGradient(u-dx,v-dy,u+dx,v+dy)
  palette.forEach((c,i)=>g.addColorStop(i/7,c));ctx.strokeStyle=g;ctx.lineWidth=h*2;ctx.lineCap='round';ctx.beginPath()
- for(let l=0;l<=9;l++){let pt=point(from+(to-from)*l/9,r,tilt);ctx.lineTo(pt[0],pt[1])}ctx.stroke()
+ const subdivisions=mobile?4:9;for(let l=0;l<=subdivisions;l++){let pt=point(from+(to-from)*l/subdivisions,r,tilt);ctx.lineTo(pt[0],pt[1])}ctx.stroke()
  }
  }
  const dots=[0,2.3,4.2].map((offset,i)=>{let q=t*.6+spin+offset+p*5;return [...point(q,432),sin(q),i]})
@@ -219,8 +225,8 @@ function paint(p){
  const q=t*.58+spin+p*4
  ball(795+cos(q)*40,238+sin(q)*60,42+12*sin(q),blue)
  const path=[]
- for(let i=0;i<245;i++){
- const u=i*PI*2/245,r=59+25*cos(3*u),x=r*cos(2*u),y=r*sin(2*u),z=28*sin(3*u)
+ const detail=mobile?155:245;for(let i=0;i<detail;i++){
+ const u=i*PI*2/detail,r=59+25*cos(3*u),x=r*cos(2*u),y=r*sin(2*u),z=28*sin(3*u)
  path.push([166+x*cos(q)+z*sin(q),283+y+25*cos(q),z*cos(q)-x*sin(q)])
  }
  path.sort((a,b)=>a[2]-b[2]);for(const [x,y,z] of path)ball(x,y,16+z*.045,metal)
@@ -231,7 +237,7 @@ function frame(now){
  if(!stop&&visible&&now-last<30&&!dirty){raf=requestAnimationFrame(frame);return}
  if(!stop)t+=Math.min(.05,(now-last)/1000)
  last=now;spin+=(target-spin)*.17
- if(visible)paint(stop?0:clamp((100-r.top)/r.height))
+ if(visible&&!document.hidden&&(stop||now-lastPaint>=(compact()?32:29))){paint(stop?0:clamp((100-r.top)/r.height));lastPaint=now}
  if(dirty){
  const vh=innerHeight
  $('#progress').style.transform='scaleX('+clamp(scrollY/Math.max(1,document.documentElement.scrollHeight-vh))+')'
@@ -245,9 +251,9 @@ function frame(now){
  })
  dirty=false
  }
- if((visible&&!stop)||Math.abs(spin-target)>.001)raf=requestAnimationFrame(frame)
+ if(!document.hidden&&((visible&&!stop)||Math.abs(spin-target)>.001))raf=requestAnimationFrame(frame)
 }
-addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);face.onload=schedule;document.fonts.ready.then(schedule);toggle(stop)
+addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);document.addEventListener('visibilitychange',schedule);face.onload=schedule;document.fonts.ready.then(schedule);toggle(stop)
 })()
 </script><script>(()=>{
 const scenes=[],clamp=x=>Math.max(0,Math.min(1,x))
@@ -261,14 +267,12 @@ for(const name of ['jobs','tools','schools']){
  art.setAttribute('aria-hidden','true');wrap.append(list)
  const rows=[...list.children]
  if(name==='jobs'){
- const steps=Array.from({length:19},()=>{const s=make(rig,'step');make(s,'','b');return s})
+ const steps=Array.from({length:19},(_,i)=>{const s=make(rig,'step');make(s,'','b');s.style.transform='translateZ('+((i-9)*1.31)+'em) rotateZ('+(i*19)+'deg) translateX(8em)';return s});let activeStep=-1
  const marker=make(art,'marker','span')
  scenes.push([wrap,p=>{
  rig.style.transform='rotateX(61deg) rotateZ('+(-36-275*p)+'deg)'
- steps.forEach((s,i)=>{
- s.style.transform='translateZ('+((i-9)*1.31)+'em) rotateZ('+(i*19)+'deg) translateX(8em)'
- s.classList.toggle('active',i===Math.round(p*18))})
- marker.textContent='0'+(1+Math.round(p*4))+' / 05'
+ const stepIndex=Math.round(p*18);if(stepIndex!==activeStep){if(activeStep>=0)steps[activeStep].classList.remove('active');steps[stepIndex].classList.add('active');activeStep=stepIndex}
+ const markerText='0'+(1+Math.round(p*4))+' / 05';if(marker.textContent!==markerText)marker.textContent=markerText
  rows.forEach((row,i)=>{row.style.setProperty('--pct',clamp(p*5-i)*100+'%');})
  }])
  }else if(name==='tools'){
@@ -346,26 +350,26 @@ const clamp=n=>Math.max(0,Math.min(1,n))
 function update(){
  request=0
  const freeze=document.body.classList.contains('pause'),h=innerHeight,small=innerWidth<=780
- const track=jobs.getBoundingClientRect()
+ const track=jobs.getBoundingClientRect(),cardBounds=cards.map(el=>[el,el.getBoundingClientRect()]),titleBounds=titles.map(el=>[el,el.getBoundingClientRect().top]);
  jobs.style.setProperty('--track',(freeze?1:clamp((h*.53-track.top)/track.height))*100+'%')
- for(const el of cards){
- const r=el.getBoundingClientRect()
+ for(const [el,r] of cardBounds){
  if(!freeze&&(r.top>h+120||r.bottom< -120))continue
  const raw=freeze?0:clamp((r.top+r.height*.5)/(h+r.height*.2))*2-1; const pos=raw*raw*Math.sign(raw)
  const focus=over===el&&!freeze
  const isProject=el.classList.contains('project')
  const vals={rx:(focus?-y*9:pos*(small?7:11))+'deg',ry:(focus?x*12:pos*(isProject?(el.matches(':nth-child(even)')?-6:6):4))+'deg',z:(focus?18:-Math.abs(pos)*(small?16:32))+'px',turn:(pos*39+(focus?x*32:0))+'deg'}
  const projectSign=el.matches(':nth-child(even)')?-1:1,enter=freeze?0:Math.max(0,pos),active=!freeze&&Math.abs(raw)<.33;
- if(isProject){vals.slide=(small?0:projectSign*enter*18)+'px';vals.roll=(small?0:projectSign*enter*2.8)+'deg';vals.lift=(enter*14+(focus?-5:0))+'px';vals['model-float']=(-pos*23)+'px';vals['model-pitch']=(pos*16)+'deg';vals['model-scale']=String(1-.12*Math.abs(pos));vals['shadow-drift']=(pos*12)+'px';}
- if(el.parentElement===jobs){vals.slide=(small?0:enter*24)+'px';vals.ry=(focus?x*12:enter*12)+'deg';vals.lift=(enter*18)+'px';el.classList.toggle('is-current',active);}
- if(el.parentElement.id==='tools'){vals.rx=(focus?-y*10:pos*15)+'deg';vals.lift=(enter*16)+'px';[...el.querySelectorAll('span')].forEach((chip,i)=>{chip.style.setProperty('--chip-y',(pos*(5+i%4*2))+'px');chip.style.setProperty('--chip-depth',(10+Math.max(0,1-Math.abs(raw))*((i%4)*5))+'px')})}
+ if(isProject){vals.slide=(small?0:projectSign*enter*18)+'px';vals.roll=(small?0:projectSign*enter*2.8)+'deg';vals.lift=(enter*14+(focus?-5:0))+'px';vals['model-float']=(-pos*(small?15:23))+'px';vals['model-pitch']=(pos*(small?11:16))+'deg';vals['model-scale']=String(1-.12*Math.abs(pos));vals['shadow-drift']=(pos*12)+'px';}
+ if(el.parentElement===jobs){vals.slide=(small?0:enter*24)+'px';vals.ry=(focus?x*12:enter*(small?6:12))+'deg';vals.lift=(enter*(small?9:18))+'px';el.classList.toggle('is-current',active);}
+ if(el.parentElement.id==='tools'){vals.rx=(focus?-y*10:pos*(small?8:15))+'deg';vals.lift=(enter*(small?8:16))+'px';vals['chip-y-base']=pos+'px';vals['chip-depth-base']=(Math.max(0,1-Math.abs(raw))*(small?3:5))+'px'}
  for(const key in vals)el.style.setProperty('--'+key,vals[key])
  }
- for(const title of titles)title.style.setProperty('--reveal',(freeze?0:clamp((title.getBoundingClientRect().top/h-.72)*3.6)*48)+'deg')
+ for(const [title,top] of titleBounds)title.style.setProperty('--reveal',(freeze?0:clamp((top/h-.72)*3.6)*(small?27:48))+'deg')
 }
 function queue(){if(!request)request=requestAnimationFrame(update)}
 for(const el of cards){
  el.classList.add('raised')
+ if(el.parentElement.id==='tools')el.querySelectorAll('span').forEach((chip,i)=>{chip.style.setProperty('--chip-factor',5+i%4*2);chip.style.setProperty('--chip-index',i%4)})
  el.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return
  const r=el.getBoundingClientRect();over=el;x=(e.clientX-r.left)/r.width-.5;y=(e.clientY-r.top)/r.height-.5;queue()})
  el.onpointerleave=()=>{over=null;queue()}
