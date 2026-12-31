@@ -1,0 +1,67 @@
+name: Live portfolio responsive and motion check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [public/orbit.html, .github/workflows/portfolio-motion.yml]
+permissions:
+  contents: read
+jobs:
+  live-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --prefix /tmp/portfolio-test playwright@1.51.1
+      - run: /tmp/portfolio-test/node_modules/.bin/playwright install --with-deps chromium
+      - name: Test live website at desktop and phone widths
+        shell: bash
+        run: |
+          node <<'NODE'
+          const { chromium } = require('/tmp/portfolio-test/node_modules/playwright');
+          const assert = require('node:assert/strict');
+          (async () => {
+            const browser = await chromium.launch();
+            try {
+              for (const [width,height,mobile] of [[320,640,true],[390,844,true],[1440,900,false]]) {
+                const context = await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:mobile?2:1,reducedMotion:'no-preference'});
+                const page = await context.newPage();
+                const errors = [];
+                page.on('pageerror', e => errors.push(e.message));
+                for (let attempt=0; attempt<12; attempt++) {
+                  await page.goto('https://saikaranam70.vercel.app/', {waitUntil:'domcontentloaded'});
+                  if (await page.locator('style').allTextContents().then(a=>a.some(s=>s.includes('Mobile rendering budget')))) break;
+                  await page.waitForTimeout(10000);
+                }
+                assert(await page.locator('style').allTextContents().then(a=>a.some(s=>s.includes('Mobile rendering budget'))), 'Updated deployment not visible');
+                await page.evaluate(()=>document.fonts.ready);
+                assert.equal(await page.locator('#more .project').count(),8);
+                assert.equal(await page.locator('#jobs .line').count(),5);
+                assert.equal(await page.locator('#tools .line').count(),4);
+                assert.equal(await page.locator('#schools .line').count(),2);
+                const result = await page.evaluate(async () => {
+                  const root=document.documentElement;
+                  const frames=[];
+                  const long=[];
+                  let obs;
+                  if(PerformanceObserver.supportedEntryTypes.includes('longtask')){obs=new PerformanceObserver(list=>long.push(...list.getEntries().map(e=>e.duration)));obs.observe({entryTypes:['longtask']});}
+                  const distance=root.scrollHeight-innerHeight;
+                  const start=performance.now();
+                  let prev=start;
+                  await new Promise(resolve=>{function tick(now){const p=Math.min(1,(now-start)/10000);frames.push(now-prev);prev=now;window.scrollTo({top:distance*p,behavior:'instant'});if(p<1)requestAnimationFrame(tick);else resolve();}requestAnimationFrame(tick);});
+                  obs?.disconnect();
+                  frames.sort((a,b)=>a-b);
+                  return {width:innerWidth,scrollWidth:root.scrollWidth,scrollBehavior:getComputedStyle(root).scrollBehavior,p95FrameMs:Math.round(frames[Math.floor(frames.length*.95)]),frames:frames.length,longTasks:long.length,largestLongTaskMs:Math.round(Math.max(0,...long)),bookChars:document.querySelectorAll('.book-ink .ink-char').length};
+                });
+                console.log(JSON.stringify({viewport:[width,height],mobile,...result,errors}));
+                assert(result.scrollWidth<=result.width+1,'Horizontal page overflow');
+                assert.equal(result.scrollBehavior,'smooth');
+                assert(result.bookChars>0,'Book handwriting missing');
+                assert.deepEqual(errors,[]);
+                await context.close();
+              }
+            } finally { await browser.close(); }
+          })().catch(e=>{console.error(e);process.exit(1);});
+          NODE
