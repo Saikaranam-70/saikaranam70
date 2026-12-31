@@ -159,6 +159,21 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
 @media(max-width:800px){
 .sculpt:before,.mini:after{filter:none}.project,.raised{min-width:0}#education .sculpt{font-size:clamp(8.5px,2.65vw,13px);height:clamp(275px,80vw,350px)}.book-ink{overflow-wrap:break-word}.book-ink .ink-copy{line-height:1.25}#tools .line div{min-width:0}#tools span{max-width:100%;overflow-wrap:anywhere}.project>div:last-child{display:flex;flex-wrap:wrap;gap:8px}.project>div:last-child:empty{display:none}.project a{margin:0}}
 @media(max-width:420px){.foot{flex-wrap:wrap;gap:12px}.strip nav{flex-wrap:wrap}.cta{gap:12px}}
+
+#more.deck{display:block;isolation:isolate}
+.deck .slot{padding-bottom:clamp(32px,7vh,75px);position:sticky;top:min(calc(7vh + var(--slot)*9px),calc(100dvh - var(--size,0px) - 20px));z-index:calc(1 + var(--slot))}
+.deck .project{transition:box-shadow .25s;background-color:white}
+.deck .slot:has(:focus-visible){z-index:12}
+.pause .deck .slot{position:relative;top:auto}
+@media(min-width:781px){
+.deck .project{display:grid;grid-template-columns:46% 1fr;grid-template-rows:1fr auto 1fr;column-gap:4%;align-items:center}
+.deck .mini{grid-row:1 / 4;height:100%;min-height:clamp(300px,45vh,490px)}
+.deck .model{font-size:clamp(19px,2vw,30px)}
+.deck .project h3{align-self:end}
+.deck .project>div:last-child{align-self:start;margin-top:10px}
+}
+@media(max-width:780px){.deck .slot{top:min(calc(4vh + var(--slot)*5px),calc(100dvh - var(--size,0px) - 15px))}}
+@media(prefers-reduced-motion:reduce){.deck .slot{position:relative;top:auto}}
 </style></head><body><div id="progress"></div>
 <div class="wrap" id="top"><header><a class="logo" href="#top"><span class="star">✳</span>SK.</a><nav><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#education">Education</a></nav><a href="#contact">Let’s talk <i>↗</i></a></header>
 <main><div class="hero"><div class="copy"><small class="badge"><span class="dot"></span>Open to internships</small><h1>Sai <br>Karanam<em>.</em></h1><div class="job">Software Engineer</div><p>I build backend systems and full-stack applications for healthcare, government and digital publishing.</p><div class="cta"><a href="#projects">Explore work <i>↓</i></a><a href="https://github.com/Saikaranam-70">GitHub ↗</a></div></div>
@@ -358,22 +373,49 @@ all('.project').forEach((card,i)=>{
  if(i===6){for(let k=0;k<3;k++)box((k-1)*2,3-(k+1),0,1.5,(k+1)*2,2,0,190+k*14);box(0,3.35,0,7,.55,3)}
  if(i===7){box(0,0,0,2,6.6,2);for(let a of [-1,1])box(a*2.15,0,0,2.3,2,2)}
 })
+const deck=document.querySelector('#more')
+deck.classList.add('deck')
+const slots=all('#more .project').map((card,i)=>{
+ const slot=document.createElement('div')
+ slot.className='slot';slot.style.setProperty('--slot',i)
+ card.before(slot);slot.append(card)
+ card.addEventListener('focusin',e=>{
+  if(e.target.matches(':focus-visible'))window.scrollTo({top:window.scrollY+deck.getBoundingClientRect().top+slots.slice(0,i).reduce((y,s)=>y+s.offsetHeight,0)-innerHeight*.12,behavior:'instant'})
+ })
+ return slot
+})
+if(window.ResizeObserver){
+ const sizeWatcher=new ResizeObserver(entries=>{
+  for(const {target} of entries)target.parentElement.style.setProperty('--size',target.offsetHeight+'px')
+  queue()
+ })
+ slots.forEach(s=>sizeWatcher.observe(s.firstElementChild))
+}
 const cards=all('.project,#jobs .line,#tools .line,#schools .line,.contact'),titles=all('section h2'),jobs=document.querySelector('#jobs')
 let request=0,over=null,x=0,y=0
 const clamp=n=>Math.max(0,Math.min(1,n))
 function update(){
  request=0
  const freeze=document.body.classList.contains('pause'),h=innerHeight,small=innerWidth<=780
- const track=jobs.getBoundingClientRect(),cardBounds=cards.map(el=>[el,el.getBoundingClientRect()]),titleBounds=titles.map(el=>[el,el.getBoundingClientRect().top]);
+ const track=jobs.getBoundingClientRect(),slotRects=slots.map(s=>s.getBoundingClientRect()),cardBounds=cards.map((el,i)=>[el,slotRects[i]||el.getBoundingClientRect()]),titleBounds=titles.map(el=>[el,el.getBoundingClientRect().top]);
  jobs.style.setProperty('--track',(freeze?1:clamp((h*.53-track.top)/track.height))*100+'%')
  for(const [el,r] of cardBounds){
  if(!freeze&&(r.top>h+120||r.bottom< -120))continue
  const raw=freeze?0:clamp((r.top+r.height*.5)/(h+r.height*.2))*2-1; const pos=raw*raw*Math.sign(raw)
  const focus=over===el&&!freeze
  const isProject=el.classList.contains('project')
- const vals={rx:(focus?-y*9:pos*(small?7:11))+'deg',ry:(focus?x*12:pos*(isProject?(el.matches(':nth-child(even)')?-6:6):4))+'deg',z:(focus?18:-Math.abs(pos)*(small?16:32))+'px',turn:(pos*39+(focus?x*32:0))+'deg'}
- const projectSign=el.matches(':nth-child(even)')?-1:1,enter=freeze?0:Math.max(0,pos),active=!freeze&&Math.abs(raw)<.33;
+ const vals={rx:(focus?-y*9:pos*(small?7:11))+'deg',ry:(focus?x*12:pos*(isProject?(el.parentElement.matches(':nth-child(even)')?-6:6):4))+'deg',z:(focus?18:-Math.abs(pos)*(small?16:32))+'px',turn:(pos*39+(focus?x*32:0))+'deg'}
+ const projectSign=el.parentElement.matches(':nth-child(even)')?-1:1,enter=freeze?0:Math.max(0,pos),active=!freeze&&Math.abs(raw)<.33;
  if(isProject){vals.slide=(small?0:projectSign*enter*18)+'px';vals.roll=(small?0:projectSign*enter*2.8)+'deg';vals.lift=(enter*14+(focus?-5:0))+'px';vals['model-float']=(-pos*(small?15:23))+'px';vals['model-pitch']=(pos*(small?11:16))+'deg';vals['model-scale']=String(1-.12*Math.abs(pos));vals['shadow-drift']=(pos*12)+'px';}
+ if(isProject){
+  const index=slots.indexOf(el.parentElement),next=slotRects[index+1]
+  const f=freeze?0:clamp(r.top/(h*.78)),leave=freeze||!next?0:clamp((r.bottom-next.top)/r.height)
+  vals.z=(-250*leave-140*f+(focus?12:0))+'px'
+  vals.rx=(24*f-12*leave+(focus?-y*9:0))+'deg'
+  vals.ry=(projectSign*9*f+(focus?x*12:0))+'deg'
+  vals.turn=(f*45-leave*25+(focus?x*32:0))+'deg'
+  el.style.filter=leave?'brightness('+(1-.24*leave)+')':'none'
+ }
  if(el.parentElement===jobs){vals.slide=(small?0:enter*24)+'px';vals.ry=(focus?x*12:enter*(small?6:12))+'deg';vals.lift=(enter*(small?9:18))+'px';el.classList.toggle('is-current',active);}
  if(el.parentElement.id==='tools'){vals.rx=(focus?-y*10:pos*(small?8:15))+'deg';vals.lift=(enter*(small?8:16))+'px';vals['chip-y-base']=pos+'px';vals['chip-depth-base']=(Math.max(0,1-Math.abs(raw))*(small?3:5))+'px'}
  for(const key in vals)el.style.setProperty('--'+key,vals[key])
