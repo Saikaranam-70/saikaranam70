@@ -1,50 +1,45 @@
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-@import "tailwindcss";
-
-@theme {
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-handwriting: "Caveat", cursive;
-  --color-brand-primary: #4f46e5;
-  --color-brand-secondary: #7c3aed;
-  --color-brand-accent: #2563eb;
-  --color-brand-text: #101432;
-  --color-brand-muted: #555b75;
-  --color-brand-border: #e5e7ff;
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:auto;width:min(1120px,90%);background:#fcfcff;color:#151732;font:17px/1.6 "Segoe UI",Arial,sans-serif}
+header,nav,aside,.actions{display:flex;align-items:center;justify-content:space-between;gap:24px}
+header{padding:19px 0;border-bottom:1px solid #dedfed}
+a,summary{font-weight:650;color:#4536c7;text-decoration:none;cursor:pointer}
+a:hover,summary:hover{text-decoration:underline;text-underline-offset:5px}
+.logo{font-size:30px;letter-spacing:-2px}
+nav a{color:inherit}
+section,footer{padding:56px 0}
+.hero,.row{display:grid;align-items:center;grid-template-columns:1.7fr 1fr;gap:6%}
+.hero p{font-size:clamp(18px,1.7vw,22px);max-width:580px}
+.portrait{position:relative;aspect-ratio:1;background:radial-gradient(circle at 55% 40%,#fcfcff,#dedbff 68%);border-radius:50% 50% 24px 24px;overflow:hidden}
+.portrait img{object-fit:contain;object-position:center bottom}
+h1,h2,h3{line-height:1.1;letter-spacing:-.045em;margin:14px 0}
+h1{font-size:clamp(48px,7vw,94px)}
+h2{font-size:clamp(32px,4vw,50px);margin-bottom:32px}
+h3{font-size:25px;margin-top:0}
+small,span,strong{color:#4935c2}
+small{font:600 14px/1.5 ui-monospace,Consolas,monospace}
+p{color:#525770;margin:12px 0 22px}
+.actions{justify-content:flex-start;flex-wrap:wrap}
+.primary{background:#4935c2;color:white;padding:13px 22px;border-radius:10px}
+aside{background:#171833;color:white;padding:22px 5%;border-radius:16px;flex-wrap:wrap}
+aside a{color:#c3bdff}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+article{display:flex;flex-direction:column;border:1px solid #dedfed;border-radius:20px;background:white;padding:26px}
+article p{flex:1}
+article a,footer a{margin-right:15px}
+summary{padding:20px 0}
+.row{grid-template-columns:27% 1fr;align-items:start;border-top:1px solid #dedfed;padding:22px 0;gap:20px}
+.row p{margin-bottom:0}
+footer{border-top:2px solid #4835c2}
+@media(max-width:850px){.grid{grid-template-columns:1fr}section{padding:36px 0}}
+@media(max-width:720px){
+  header,nav,aside{gap:12px;font-size:14px}
+  header{flex-wrap:wrap}
+  nav{order:3;width:100%;justify-content:flex-start;gap:22px}
+  .hero,.row{grid-template-columns:1fr;gap:14px}
+  .portrait{width:180px;grid-row:1}
+  aside{justify-content:start}
+  .actions{gap:14px}
+  .primary{padding:12px 14px}
 }
-
-:root {
-  --background: #ffffff;
-  --foreground: #101432;
-}
-
-/* Force Light Theme Only */
-html {
-  scroll-behavior: smooth;
-  color-scheme: light !important;
-}
-
-body {
-  background-color: #ffffff;
-  color: #101432;
-  font-family: "Plus Jakarta Sans", sans-serif;
-  overflow-x: hidden;
-}
-
-.font-handwriting {
-  font-family: "Caveat", cursive !important;
-}
-
-/* Smooth custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #f8fafc;
-}
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
