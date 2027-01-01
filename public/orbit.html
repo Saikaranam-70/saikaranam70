@@ -344,6 +344,19 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
 .flow .wire .routeLabel{font-size:clamp(16px,1.95vw,28px);bottom:clamp(38px,5vh,66px);letter-spacing:-.03em}
 @media(max-width:850px){.flow .wire .routeLabel{bottom:clamp(68px,10svh,98px)}}
 @media(max-height:510px){.flow .wire .routeLabel{bottom:55px}}
+
+.neuralRing{position:absolute;inset:auto;left:-4.4em;top:-4.4em;width:8.8em;height:8.8em;border:.15em solid #477aec;border-radius:50%;transform-style:preserve-3d}
+.neuralPoint{position:absolute;left:50%;top:50%;width:1em;height:1em;margin:-.5em;border-radius:50%;background:#154fe1;animation:neuralSpin 6s linear infinite}
+.neuralRing:last-child .neuralPoint{animation-delay:-2s}
+@keyframes neuralSpin{to{transform:rotate(360deg) translateX(4.25em)}from{transform:rotate(0deg) translateX(4.25em)}}
+.pause .neuralPoint,.sleep .neuralPoint{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.neuralPoint{animation:none}}
+#tools.journey{bottom:15%}
+.skillGuide{position:absolute;bottom:3%;width:100%;text-align:center;color:#365486;font:500 clamp(12px,1.15vw,17px)/1.25 Space}
+.stageRail{display:flex;gap:5px;width:min(58%,340px);margin:1.3svh auto 0}
+.stageTick{flex:1;height:3px;border-radius:3px;background:#d1ddee;transition:background .3s}
+.stageTick.lit{background:#1856ee}
+@media(max-height:510px){.skillGuide{bottom:8%}#tools.journey{bottom:20%}}
 </style></head><body><div id="progress"></div>
 <div class="wrap" id="top"><header><a class="logo" href="#top"><span class="star">✳</span>SK.</a><nav><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#education">Education</a></nav><a href="#contact">Let’s talk <i>↗</i></a></header>
 <main><div class="hero"><div class="copy"><small class="badge"><span class="dot"></span>Open to internships</small><h1>Sai <br>Karanam<em>.</em></h1><div class="job">Software Engineer</div><p>I build backend systems and full-stack applications for healthcare, government and digital publishing.</p><div class="cta"><a href="#projects">Explore work <i>↓</i></a><a href="https://github.com/Saikaranam-70">GitHub ↗</a></div></div>
@@ -620,7 +633,7 @@ addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue)
 </script><script>(()=>{
  const root=document.querySelector('#tools')
  const [backend,frontend,infra,base]=Array.from(root.children,row=>row.lastElementChild.textContent.split(', '))
- const groups=[['Frontend',frontend],['Backend',backend],['Databases',infra.slice(0,4)],['Cloud & containers',infra.slice(4,6)],['Version control',infra.slice(6)],['Foundations',base]]
+ const groups=[['Frontend',frontend],['Backend',backend],['Databases',infra.slice(0,4)],['Cloud & containers',infra.slice(4,6)],['Version control',infra.slice(6)],['Foundations',base],['AI tools',['Antigravity','OpenAI','Groq']]]
  const add=(p,cls,style='',tag='div')=>{const e=document.createElement(tag);e.className=cls;e.style.cssText=style;p.append(e);return e}
  const em=n=>n+'em'
  const tree=document.createDocumentFragment()
@@ -628,7 +641,7 @@ addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue)
   const m=add(tree,'machine','--delay:'+(-index*.85)+'s'),stage=add(m,'hardware'),pivot=add(stage,'pivot'),u=add(add(pivot,'bob'),'unit')
   stage.setAttribute('aria-hidden','true')
   const orbit=add(m,'halo')
-  const marks={'React':'⚛','Next.js':'N','Angular':'A','TypeScript':'TS','JavaScript':'JS','Java':'♨','Spring Boot':'⏻','C#':'C#','ASP.NET Core':'.NET','Node.js':'JS','Express':'ex','REST APIs':'{ }','WebSocket':'⇄','SQL':'SQL','PostgreSQL':'PG','MongoDB':'◆','Redis':'▰','Docker':'▦','Amazon S3':'S3','Git':'⑂','Data structures':'⋈','algorithms':'ƒ','object-oriented programming':'◫','Python':'Py'}
+  const marks={'Antigravity':'Λ','OpenAI':'✳','Groq':'g','React':'⚛','Next.js':'N','Angular':'A','TypeScript':'TS','JavaScript':'JS','Java':'♨','Spring Boot':'⏻','C#':'C#','ASP.NET Core':'.NET','Node.js':'JS','Express':'ex','REST APIs':'{ }','WebSocket':'⇄','SQL':'SQL','PostgreSQL':'PG','MongoDB':'◆','Redis':'▰','Docker':'▦','Amazon S3':'S3','Git':'⑂','Data structures':'⋈','algorithms':'ƒ','object-oriented programming':'◫','Python':'Py'}
   const paths={
    'MongoDB':'<path d="M16 1Q31 17 17 28L16 10 15 28Q2 18 16 1M16 21V31"/>',
    'Redis':'<path d="M1 10L16 4 31 10 16 16ZM1 16L6 14 16 18 26 14 31 16 16 22ZM1 22L6 20 16 24 26 20 31 22 16 28Z"/>',
@@ -638,7 +651,7 @@ addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue)
    'Spring Boot':'<path d="M28 3Q19 9 11 8Q-2 11 7 24Q13 19 23 15Q17 20 6 27L5 30L11 26Q32 31 28 3"/>',
    'React':'<circle cx="16" cy="16" r="2.6"/>'+[0,60,120].map(a=>'<ellipse cx="16" cy="16" rx="15" ry="5.5" transform="rotate('+a+' 16 16)" stroke="currentColor" stroke-width="1.5" fill="none"/>').join('')
   }
-  const hues=[['#5be5ff','#fff','#ff6289','#72baff','#ffdf5e'],['#ffae71','#95ea6d','#c097ff','#c1a2ff','#80e58e','#fff','#87dcff','#ffdf7c'],['#8edcff','#98cfff','#66e59b','#ff7474'],['#57beff','#ffbf58'],['#ff9469'],['#77e3ff','#ff9aed','#a690ff','#ffdf67']]
+  const hues=[['#5be5ff','#fff','#ff6289','#72baff','#ffdf5e'],['#ffae71','#95ea6d','#c097ff','#c1a2ff','#80e58e','#fff','#87dcff','#ffdf7c'],['#8edcff','#98cfff','#66e59b','#ff7474'],['#57beff','#ffbf58'],['#ff9469'],['#77e3ff','#ff9aed','#a690ff','#ffdf67'],['#469aff','#26b89a','#ff7044']]
   skills.forEach((txt,j)=>{
    const badge=add(m,'satellite','--color:'+hues[index][j])
    const icon=add(badge,'glyph');icon.setAttribute('aria-hidden','true')
@@ -679,6 +692,13 @@ addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue)
     add(u,'trace','left:'+em(x)+';top:'+em(y-.2)+';width:'+em(Math.hypot(dx,dy))+';transform:rotate('+Math.atan2(dy,dx)+'rad)')
    }
    nodes.forEach(([x,y])=>orb(x,y,.28,1.65))
+  }else if(index===6){
+   m.style.setProperty('--tint','#719cff')
+   orb(0,0,0,3.4)
+   for(let j=0;j<3;j++){
+    const ring=add(u,'neuralRing','transform:rotateZ('+j*60+'deg) rotateX(65deg)')
+    add(ring,'neuralPoint')
+   }
   }else{
    const f=box(0,0,0,6,6,1.25)
    add(f,'core').textContent='</>'
@@ -697,8 +717,11 @@ addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue)
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const still=()=>reduced.matches||document.body.classList.contains('pause')
  const badges=machines.map(m=>[...m.querySelectorAll('.satellite')])
- const steps=[0,1,2,1,0,3,4,5],journeyNames=['Frontend','Backend','Databases','Query result','API response','Cloud & containers','Version control','Foundations']
- const packets=['API request','Database query','Query result','200 OK']
+ const steps=[0,1,2,3,4,6,5],journeyNames=steps.map(k=>groups[k][0])
+ const packets=['API request','Database query']
+ const guide=add(frame,'skillGuide'),note=add(guide,'stageNote'),rail=add(guide,'stageRail')
+ const notes=['Build interactive web interfaces','Handle requests and real-time updates','Store, query and cache data','Package applications and store files','Track changes across branches','Explore AI models and coding assistants','Design algorithms and choose data structures']
+ const ticks=steps.map(()=>add(rail,'stageTick'))
  let settle,scrolling=false,progress=0,active=-1,raf=0,time=0,last=0,on=false,width=0,height=0,fromScroll=true,target=0
  const limit=x=>Math.max(0,Math.min(1,x))
  const smooth=x=>x*x*(3-2*x)
@@ -707,7 +730,7 @@ addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue)
   const fixed=still(),dt=Math.min(72,now-last);last=now
   if(fromScroll){
    const r=section.getBoundingClientRect()
-   target=7*limit((parseFloat(getComputedStyle(frame).top)-r.top)/Math.max(1,r.height-frame.offsetHeight))
+   target=(steps.length-1)*limit((parseFloat(getComputedStyle(frame).top)-r.top)/Math.max(1,r.height-frame.offsetHeight))
    if(!scrolling)target=Math.round(target)
    fromScroll=false
   }
@@ -719,19 +742,20 @@ addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue)
   progress=fixed||gap<.001||!on?target:progress+Math.sign(delta)*Math.min(gap,step)
   const i=Math.round(progress),start=Math.floor(progress),part=progress-start
   const linear=limit((part-.07)/.86)
-  const e=fixed?i-start:start<4?linear:smooth(linear),reverse=start===2||start===3
-  const flying=!fixed&&start<4&&e>0&&e<1
-  const out=steps[start],inc=steps[start+1],dir=reverse?-1:1
+  const e=fixed?i-start:start<packets.length?linear:smooth(linear)
+  const flying=!fixed&&start<packets.length&&e>0&&e<1
+  const out=steps[start],inc=steps[start+1],dir=1
   if(i!==active){
-   active=i;heading.textContent=journeyNames[i];counter.textContent='0'+(i+1)+' / 08'
+   active=i;heading.textContent=journeyNames[i];counter.textContent='0'+(i+1)+' / 0'+steps.length
+   note.textContent=notes[i];ticks.forEach((t,j)=>t.classList.toggle('lit',j<=i))
    machines.forEach((m,k)=>m.setAttribute('aria-hidden',String(k!==steps[i])))
   }
   wire.hidden=!flying
   if(flying){
    const travel=smooth(limit((e-.14)/.72))
-   wire.classList.toggle('reply',reverse)
+   
    wire.style.opacity=limit(Math.min(e,1-e)*5)
-   pulse.style.transform='translate3d('+((reverse?1-travel:travel)*width*.48)+'px,-50%,0) translateX(-50%) rotate(45deg)'
+   pulse.style.transform='translate3d('+((travel)*width*.48)+'px,-50%,0) translateX(-50%) rotate(45deg)'
    if(caption.textContent!==packets[start])caption.textContent=packets[start]
   }
   machines.forEach((m,k)=>{
