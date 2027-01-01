@@ -338,6 +338,12 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
 .satellite .glyph{color:color-mix(in srgb,var(--color) 48%,#00194b);text-shadow:0 1px white,0 3px #a7bfe4}
 .journey .machine:first-child .satellite:nth-child(4) .glyph{color:#14233f}
 .journey .machine:first-child .satellite:last-child .glyph{color:#906b00}
+
+.flow .wire{left:26%;width:48%;height:3px}
+.flow .wire .pulse{width:clamp(17px,1.75vw,23px);height:clamp(17px,1.75vw,23px);border:2px solid white;top:50%;will-change:transform}
+.flow .wire .routeLabel{font-size:clamp(16px,1.95vw,28px);bottom:clamp(38px,5vh,66px);letter-spacing:-.03em}
+@media(max-width:850px){.flow .wire .routeLabel{bottom:clamp(68px,10svh,98px)}}
+@media(max-height:510px){.flow .wire .routeLabel{bottom:55px}}
 </style></head><body><div id="progress"></div>
 <div class="wrap" id="top"><header><a class="logo" href="#top"><span class="star">✳</span>SK.</a><nav><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#education">Education</a></nav><a href="#contact">Let’s talk <i>↗</i></a></header>
 <main><div class="hero"><div class="copy"><small class="badge"><span class="dot"></span>Open to internships</small><h1>Sai <br>Karanam<em>.</em></h1><div class="job">Software Engineer</div><p>I build backend systems and full-stack applications for healthcare, government and digital publishing.</p><div class="cta"><a href="#projects">Explore work <i>↓</i></a><a href="https://github.com/Saikaranam-70">GitHub ↗</a></div></div>
@@ -705,9 +711,15 @@ addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue)
    if(!scrolling)target=Math.round(target)
    fromScroll=false
   }
-  if(!fixed)time+=dt*.00017
-  progress=fixed||Math.abs(progress-target)<.001?target:progress+Math.sign(target-progress)*Math.min(Math.abs(target-progress)*(1-Math.exp(-dt/90)),dt*(Math.abs(target-progress)>1.3?.008:.00185))
-  const i=Math.round(progress),start=Math.floor(progress),part=progress-start,e=fixed?i-start:smooth(limit((part-.14)/.72)),reverse=start===2||start===3
+  if(!fixed)time+=dt*.00013
+  // Give each transfer time to travel, then catch up gently on fast scrolling.
+  const delta=target-progress,gap=Math.abs(delta)
+  const pace=.00079+.00155*Math.max(0,gap-1)
+  const step=dt*pace*Math.tanh(gap/(pace*145))
+  progress=fixed||gap<.001||!on?target:progress+Math.sign(delta)*Math.min(gap,step)
+  const i=Math.round(progress),start=Math.floor(progress),part=progress-start
+  const linear=limit((part-.07)/.86)
+  const e=fixed?i-start:start<4?linear:smooth(linear),reverse=start===2||start===3
   const flying=!fixed&&start<4&&e>0&&e<1
   const out=steps[start],inc=steps[start+1],dir=reverse?-1:1
   if(i!==active){
@@ -716,10 +728,10 @@ addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue)
   }
   wire.hidden=!flying
   if(flying){
-   const travel=limit((e-.17)/.66)
+   const travel=smooth(limit((e-.14)/.72))
    wire.classList.toggle('reply',reverse)
    wire.style.opacity=limit(Math.min(e,1-e)*5)
-   pulse.style.left=(reverse?1-travel:travel)*100+'%'
+   pulse.style.transform='translate3d('+((reverse?1-travel:travel)*width*.48)+'px,-50%,0) translateX(-50%) rotate(45deg)'
    if(caption.textContent!==packets[start])caption.textContent=packets[start]
   }
   machines.forEach((m,k)=>{
@@ -727,11 +739,11 @@ addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue)
    if(!shown){if(!m.hidden)m.hidden=true;return}
    m.hidden=false
    const d=k===out?e:1-e,sign=k===out?-dir:dir
-   const split=flying?smooth(limit(d*4)):d
-   const fade=flying?limit(1-(d-.75)*4):1-d
-   const amount=flying?limit(1-d*5):limit(1-d*2)
+   const split=flying?smooth(limit(d*4.5)):smooth(d)
+   const fade=flying?smooth(limit((1-d)*5)):1-smooth(d)
+   const amount=flying?smooth(limit(1-d*6)):limit(1-d*2)
    m.style.opacity=fade
-   m.style.transform='translate3d('+(sign*split*width*(flying?.31:.55))+'px,0,'+(-split*220)+'px) rotateY('+(sign*split*19)+'deg) scale('+(1-.22*split)+')'
+   m.style.transform='translate3d('+(sign*split*width*(flying?.31:.55))+'px,0,'+(-split*(flying?90:220))+'px) rotateY('+(sign*split*19)+'deg) scale('+(1-(flying?.04:.22)*split)+')'
    m.querySelector('.halo').style.opacity=amount
    const items=badges[k]
    items.forEach((el,j)=>{
@@ -747,7 +759,7 @@ addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue)
  function resize(){width=root.clientWidth;height=root.clientHeight;queue()}
  new ResizeObserver(resize).observe(root)
  new IntersectionObserver(([entry])=>{on=entry.isIntersecting;frame.classList.toggle('sleep',!on);if(on){last=performance.now();queue()}}).observe(section)
- addEventListener('scroll',()=>{if(on){scrolling=true;queue();clearTimeout(settle);settle=setTimeout(()=>{scrolling=false;queue()},145)}},{passive:true});addEventListener('resize',resize);reduced.addEventListener('change',queue)
+ addEventListener('scroll',()=>{if(on){scrolling=true;queue();clearTimeout(settle);settle=setTimeout(()=>{scrolling=false;queue()},280)}},{passive:true});addEventListener('resize',resize);reduced.addEventListener('change',queue)
  new MutationObserver(queue).observe(document.body,{attributes:true,attributeFilter:['class']});width=root.clientWidth;height=root.clientHeight;render(performance.now())
 })()
 </script></body></html><!--Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
