@@ -174,6 +174,25 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
 }
 @media(max-width:780px){.deck .slot{top:min(calc(4vh + var(--slot)*5px),calc(100dvh - var(--size,0px) - 15px))}}
 @media(prefers-reduced-motion:reduce){.deck .slot{position:relative;top:auto}}
+
+#jobs.stacking{display:block;isolation:isolate}
+.role-slot{position:sticky;top:min(calc(14vh + var(--role)*13px),calc(100dvh - var(--size,0px) - 22px));z-index:calc(1 + var(--role));padding-bottom:clamp(44px,10vh,110px)}
+.role-slot:last-child{padding-bottom:0}
+#jobs .role-slot .line{transform-origin:50% 0;transition:box-shadow .2s}
+#jobs .role-slot .line:after{display:none}
+#jobs .role-slot:before{content:'';position:absolute;left:-34px;top:36px;width:14px;height:14px;border-radius:50%;background:radial-gradient(at 28% 17%,white,#477bff 37%,#0023c8 78%);box-shadow:0 0 0 4px #e3ecff}
+#jobs .role-slot.current:before{box-shadow:0 0 0 5px #b4caff,0 0 18px #1b5cff}
+@media(max-width:780px){#jobs .role-slot:before{left:-23px}.role-slot{top:min(calc(9vh + var(--role)*12px),calc(100dvh - var(--size,0px) - 20px))}}
+.pause .role-slot{position:relative;top:auto;padding-bottom:31px}
+@media(prefers-reduced-motion:reduce){.role-slot{position:relative;top:auto;padding-bottom:31px}}
+.enhanced #schools{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0}
+#education .sculpt{font-size:min(2.92vw,22px);height:24em;margin:0 auto;max-width:1000px}
+#education .book-ink{padding:1em;line-height:1.15}
+#education .ink-score{margin:.23em 0 .45em}
+.ink-school{font:bold 1.02em/1.18 Georgia,serif}
+.ink-date{font:italic .9em/1.2 Georgia,serif;margin:.35em 0 .7em}
+#education .ink-copy{font-size:.91em;line-height:1.23}
+@media(max-width:800px){#education .sculpt{font-size:2.86vw;perspective:600vw}}
 </style></head><body><div id="progress"></div>
 <div class="wrap" id="top"><header><a class="logo" href="#top"><span class="star">✳</span>SK.</a><nav><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#education">Education</a></nav><a href="#contact">Let’s talk <i>↗</i></a></header>
 <main><div class="hero"><div class="copy"><small class="badge"><span class="dot"></span>Open to internships</small><h1>Sai <br>Karanam<em>.</em></h1><div class="job">Software Engineer</div><p>I build backend systems and full-stack applications for healthcare, government and digital publishing.</p><div class="cta"><a href="#projects">Explore work <i>↓</i></a><a href="https://github.com/Saikaranam-70">GitHub ↗</a></div></div>
@@ -316,15 +335,17 @@ for(const name of ['jobs','tools','schools']){
  for(let side of [-1,1])for(let i=0;i<7;i++){
  const page=make(rig,'page'+(side<0?' left':'')+(i===0?' cover':''))
  if(i===6){
- const row=rows[side<0?1:0],detail=row.lastElementChild,meta=detail.firstChild.textContent.trim(),description=detail.querySelector('p')?.textContent.trim()||('Completed at '+row.firstElementChild.textContent.trim()+', Sep 2022 – May 2025.')
- const fields=[['ink-title',side<0?'Diploma':'B.Tech'],['ink-score',meta.split(' · ').pop()],['ink-copy',description]]
+ const row=rows[side<0?1:0],detail=row.lastElementChild,meta=detail.firstChild.textContent.trim(),description=detail.querySelector('p')?.textContent.trim()||''
+ const [degree,dates,score]=meta.split(' · ')
+ const fields=[['ink-title',degree],['ink-score',score],['ink-school',row.firstElementChild.textContent.trim()],['ink-date',dates]]
+ if(description)fields.push(['ink-copy',description])
  const paper=make(page,'book-ink');let n=0,total=fields.map(f=>f[1]).join('').replace(/\s/g,'').length
  for(const [cls,txt] of fields){const line=make(paper,cls);for(const word of txt.split(/\s+/)){const w=make(line,'ink-word','span');for(const ch of word){const letter=make(w,'ink-char','b');letter.textContent=ch;letter.style.setProperty('--at',0.94*n++/Math.max(1,total-1))}line.append(document.createTextNode(' '))}}
  }
  pages.push([page,i,side])
  }
  scenes.push([wrap,p=>{
- rig.style.transform='rotateX('+(46-p*22)+'deg) rotateZ('+(-22+p*30)+'deg)'
+ rig.style.transform='rotateX('+(46-p*22)+'deg) rotateZ('+(-22+p*(innerWidth<=800?23:30))+'deg)'
  for(const [el,i,side] of pages){
  el.style.transform='translateZ('+(i*.14)+'em) rotateY('+(-side*(3+i*1.65+63*(1-clamp(p*1.55-i*.045))))+'deg)';
  if(i===6)el.style.setProperty('--ink',clamp((p-(side<0 ? .30 : .20))/.55));
@@ -340,7 +361,7 @@ function update(){
  for(const [wrap,render] of scenes){
  const r=wrap.getBoundingClientRect(),mobile=innerWidth<=800
  if(r.bottom<0||r.top>h)continue
- const p=wrap.closest('#education')?(h-r.top)/(h*.76):mobile?(h-r.top)/(h*.9+120):(h*.84-r.top)/(r.height+h*.13)
+ const p=wrap.closest('#education')?(h-r.top)/Math.min(h*.76,r.height+245):mobile?(h-r.top)/(h*.9+120):(h*.84-r.top)/(r.height+h*.13)
  render(fixed ? 1 : clamp(p))
  }
 }
@@ -391,13 +412,26 @@ if(window.ResizeObserver){
  })
  slots.forEach(s=>sizeWatcher.observe(s.firstElementChild))
 }
-const cards=all('.project,#jobs .line,#tools .line,#schools .line,.contact'),titles=all('section h2'),jobs=document.querySelector('#jobs')
+const cards=all('.project,#jobs .line,#tools .line,.contact'),titles=all('section h2'),jobs=document.querySelector('#jobs')
+jobs.classList.add('stacking')
+const roles=all('#jobs .line').map((card,i)=>{
+ const slot=document.createElement('div')
+ slot.className='role-slot';slot.style.setProperty('--role',i)
+ card.before(slot);slot.append(card);return slot
+})
+if(window.ResizeObserver){
+ const watch=new ResizeObserver(entries=>{
+  for(const {target} of entries)target.parentElement.style.setProperty('--size',target.offsetHeight+'px')
+  queue()
+ })
+ roles.forEach(slot=>watch.observe(slot.firstElementChild))
+}
 let request=0,over=null,x=0,y=0
 const clamp=n=>Math.max(0,Math.min(1,n))
 function update(){
  request=0
  const freeze=document.body.classList.contains('pause'),h=innerHeight,small=innerWidth<=780
- const track=jobs.getBoundingClientRect(),slotRects=slots.map(s=>s.getBoundingClientRect()),cardBounds=cards.map((el,i)=>[el,slotRects[i]||el.getBoundingClientRect()]),titleBounds=titles.map(el=>[el,el.getBoundingClientRect().top]);
+ const roleRects=roles.map(s=>s.getBoundingClientRect()),track=jobs.getBoundingClientRect(),slotRects=slots.map(s=>s.getBoundingClientRect()),cardBounds=cards.map((el,i)=>[el,slotRects[i]||roleRects[i-slots.length]||el.getBoundingClientRect()]),titleBounds=titles.map(el=>[el,el.getBoundingClientRect().top]);
  jobs.style.setProperty('--track',(freeze?1:clamp((h*.53-track.top)/track.height))*100+'%')
  for(const [el,r] of cardBounds){
  if(!freeze&&(r.top>h+120||r.bottom< -120))continue
@@ -416,7 +450,16 @@ function update(){
   vals.turn=(f*45-leave*25+(focus?x*32:0))+'deg'
   el.style.filter=leave?'brightness('+(1-.24*leave)+')':'none'
  }
- if(el.parentElement===jobs){vals.slide=(small?0:enter*24)+'px';vals.ry=(focus?x*12:enter*(small?6:12))+'deg';vals.lift=(enter*(small?9:18))+'px';el.classList.toggle('is-current',active);}
+ if(el.parentElement.classList.contains('role-slot')){
+  const slot=el.parentElement,next=roleRects[roles.indexOf(slot)+1]
+  const f=freeze?0:clamp(r.top/(h*.78)),leave=freeze||!next?0:clamp((r.bottom-next.top)/r.height)
+  vals.z=(-250*leave-140*f+(focus?12:0))+'px'
+  vals.rx=(24*f-12*leave+(focus?-y*9:0))+'deg'
+  vals.ry=(focus?x*12:f*(small?6:9))+'deg'
+  vals.slide=(small?0:enter*24)+'px';vals.lift=(enter*(small?9:18))+'px'
+  el.style.filter=leave?'brightness('+(1-.24*leave)+')':'none'
+  el.classList.toggle('is-current',active);slot.classList.toggle('current',active&&leave<.5)
+ }
  if(el.parentElement.id==='tools'){vals.rx=(focus?-y*10:pos*(small?8:15))+'deg';vals.lift=(enter*(small?8:16))+'px';vals['chip-y-base']=pos+'px';vals['chip-depth-base']=(Math.max(0,1-Math.abs(raw))*(small?3:5))+'px'}
  for(const key in vals)el.style.setProperty('--'+key,vals[key])
  }
